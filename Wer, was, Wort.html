@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wer, was, Wort</title>
+<style>
+:root{box-sizing:border-box;--neutral:#f3f0ea;--ink:#1c1a17;--c0:#e5484d;--c1:#3e8ef7;--t0:#fff;--t1:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--neutral:#262420;--ink:#f3f0ea}}
+:root[data-theme="dark"]{--neutral:#262420;--ink:#f3f0ea}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--neutral);color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none}
+.app{position:fixed;inset:0;box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);display:grid;grid-template-columns:1fr 1.3fr 1fr;grid-template-rows:minmax(0,1fr)}
+button{font:inherit;cursor:pointer;border-radius:2vh;border:.3vh solid color-mix(in srgb,currentColor 35%,transparent);background:color-mix(in srgb,currentColor 14%,transparent);color:inherit;touch-action:manipulation}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible{outline:.5vh solid currentColor;outline-offset:2px}
+.team{display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:2vh 1vw;min-width:0;text-align:center}
+#p0{background:var(--c0);color:var(--t0)}
+#p1{background:var(--c1);color:var(--t1)}
+.name{font-size:4.2vh;font-weight:800}
+.team.active{box-shadow:inset 0 0 0 1vh color-mix(in srgb,currentColor 75%,transparent)}
+.team.active .name::before{content:"● "}
+.time{font-size:min(15vh,11vw);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.time.low{animation:blink 1s steps(2) infinite}
+.team.out{animation:flash .5s infinite alternate}
+@keyframes flash{to{filter:brightness(.5) saturate(1.5)}}
+@keyframes blink{50%{opacity:.35}}
+.pts{font-size:min(28vh,17vw);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.plab{font-size:2.8vh;opacity:.8}
+.pm{display:flex;gap:1.2vw}
+.pm button{width:13vh;height:11vh;font-size:6vh;font-weight:800}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2vh 1vw;min-width:0;min-height:0;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--c0) 24%,var(--neutral)),color-mix(in srgb,var(--c1) 24%,var(--neutral)))}
+.ctl{width:100%;display:flex;flex-direction:column;align-items:center}
+.sw,.roll{background:var(--ink);color:var(--neutral);border:none;font-weight:800}
+.sw{width:100%;max-width:38vw;height:12vh;font-size:4.6vh}
+.sw small{display:block;font-size:2.2vh;font-weight:600;opacity:.7}
+.row{display:flex;gap:1vw;margin-top:1.5vh;width:100%;max-width:38vw}
+.row button{height:9vh;font-size:3.8vh;font-weight:800}
+#bStart{flex:1}
+#bNew{width:9vh;font-size:4vh;opacity:.8}
+.dice{display:flex;flex-direction:column;align-items:center;line-height:1;gap:1vh}
+.catrow{display:flex;align-items:center;gap:1.5vw}
+.cat{width:16vh;height:16vh;border-radius:50%;background:color-mix(in srgb,white 38%,transparent);display:grid;place-items:center;font-size:10vh;box-shadow:0 .4vh 1.2vh rgba(0,0,0,.12)}
+.catn{font-size:3.6vh;font-weight:800;white-space:nowrap}
+.letter{font-size:min(40vh,30vw);font-weight:900;line-height:.95}
+.pop{animation:pop .25s ease-out}
+.dice{position:relative}
+.spw{position:absolute;left:calc(50% + 8vh + 1.2vw);top:8vh;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:.8vh}
+.spw.on{display:flex}
+.sp{width:12vh;height:12vh;border-radius:50%;font-size:7vh;display:grid;place-items:center;padding:0;background:color-mix(in srgb,var(--ink) 14%,transparent);border:.5vh solid var(--ink);animation:ring 1.6s ease-in-out infinite}
+@keyframes ring{50%{box-shadow:0 0 0 1vh color-mix(in srgb,var(--ink) 25%,transparent)}}
+.splab{font-size:2vh;font-weight:700;text-align:center;white-space:nowrap}
+.apply{height:7vh;padding:0 1.2vw;font-size:2.8vh;font-weight:800;background:var(--ink);color:var(--neutral);border:none}
+.fxw{position:absolute;right:calc(50% + 8vh + 1.2vw);top:8vh;transform:translateY(-50%);display:none;flex-direction:column;align-items:flex-end;gap:.6vh}
+.fxw.on{display:flex}
+.fxlab{font-size:1.9vh;font-weight:700;opacity:.8;white-space:nowrap}
+.fx{display:flex;flex-direction:column;flex-wrap:wrap-reverse;height:15vh;gap:1vh;align-content:flex-end}
+.fx button{width:7vh;height:7vh;padding:0;font-size:4vh;border-radius:50%;display:grid;place-items:center}
+.toast{position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);background:#111;color:#fff;border:.5vh solid #fff;box-shadow:0 1vh 4vh rgba(0,0,0,.6);padding:2vh 2.5vw;border-radius:2.5vh;font-size:3.8vh;font-weight:800;z-index:30;display:none;max-width:62vw;text-align:center;cursor:pointer}
+.toast.on{display:block}
+.cat.tap{animation:ring 1.6s ease-in-out infinite;cursor:pointer}
+.info{text-align:center;max-width:640px}
+.ibig{font-size:16vh;line-height:1.1}
+.itype{display:inline-block;padding:.5vh 1.5vw;border-radius:2vh;background:color-mix(in srgb,var(--ink) 14%,transparent);font-size:2.4vh;font-weight:700}
+.info p{font-size:3.4vh;margin:1.5vh 0}
+.info button{padding:1.5vh 3vw;font-size:3vh;font-weight:700;margin:.5vh}
+.coin{font-size:3.8vh;font-weight:800;min-height:5vh}
+.spr{display:grid;grid-template-columns:8vh 1fr;gap:1.2vw;align-items:center;padding:.8vh 0;font-size:2.4vh}
+.spr span{font-size:5vh;text-align:center}
+#splist h3{margin:1.5vh 0 .5vh;font-size:2.8vh}
+summary{font-size:2.8vh;font-weight:700;margin-top:2vh;cursor:pointer}
+@keyframes pop{from{transform:scale(1.25)}to{transform:scale(1)}}
+.bot{display:flex;gap:1.5vw;align-items:center}
+.roll{height:11vh;padding:0 4vw;font-size:4.5vh}
+.gear{width:11vh;height:11vh;font-size:5vh}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:20}
+.ov.open{display:flex}
+.panel{background:var(--neutral);color:var(--ink);border-radius:3vh;padding:3vh 3vw;width:min(94vw,920px);max-height:92vh;overflow:auto;box-sizing:border-box}
+.panel h2{margin:0 0 2vh;font-size:3.6vh}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.card{border:.3vh solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:2vh;padding:2vh 1.5vw;display:flex;flex-direction:column;gap:1.4vh}
+.card h3{margin:0;font-size:3vh}
+label{display:flex;flex-direction:column;gap:.5vh;font-size:2.4vh}
+input[type=text],input[type=number]{font:inherit;font-size:3vh;padding:1vh;border-radius:1vh;border:.3vh solid color-mix(in srgb,var(--ink) 35%,transparent);background:var(--neutral);color:var(--ink);width:100%;box-sizing:border-box;-webkit-user-select:text;user-select:text}
+input[type=color]{width:100%;height:7vh;border:none;padding:0;background:none}
+.dots{display:flex;gap:1vw;flex-wrap:wrap}
+.dot{width:6vh;height:6vh;border-radius:50%;border:.4vh solid var(--ink)}
+.tm{display:grid;grid-template-columns:1fr 1fr;gap:1vw}
+.foot{display:flex;gap:2vw;align-items:center;justify-content:space-between;margin-top:2vh;flex-wrap:wrap}
+.foot label{flex-direction:row;align-items:center;gap:1vw}
+.foot button{padding:1.5vh 2vw;font-size:2.8vh;font-weight:700}
+.hint{font-size:2.2vh;opacity:.75;margin:1vh 0 0}
+@media (prefers-reduced-motion:reduce){.pop,.time.low{animation:none}}
+</style>
+</head>
+<body>
+<noscript><div style="position:fixed;z-index:99;inset:0;background:#fff;color:#000;display:grid;place-items:center;font:4vh system-ui,sans-serif;text-align:center;padding:4vw">Diese Seite braucht JavaScript. Bitte in Safari oder Chrome öffnen, nicht in der Dateivorschau.</div></noscript>
+<div class="app">
+  <section class="team" id="p0">
+    <div class="name" id="n0">Team 1</div>
+    <div class="time" id="t0">1:00</div>
+    <div><div class="plab">Punkte</div><div class="pts" id="s0">0</div></div>
+    <div class="pm"><button data-p="0,-1" aria-label="Punkt abziehen">−1</button><button data-p="0,1" aria-label="Punkt geben">+1</button></div>
+  </section>
+
+  <main class="mid">
+    <div class="ctl">
+      <button class="sw" id="sw">⇄ Team wechseln<small>Leertaste</small></button>
+      <div class="row">
+        <button id="bStart">▶ Start</button>
+        <button id="bNew" aria-label="Neues Spiel">↺</button>
+      </div>
+    </div>
+    <div class="dice" id="dice">
+      <div class="cat" id="cat">❔</div>
+      <div class="spw" id="spw"><button class="sp" id="spb" aria-label="Erklärung"></button><div class="splab" id="splab"></div><button class="apply" id="apply">Anwenden</button></div>
+      <div class="fxw" id="fxw"><div class="fxlab">Diese Runde</div><div class="fx" id="fx"></div></div>
+      <div class="letter" id="letter">?</div>
+    </div>
+    <div class="bot">
+      <button class="roll" id="roll">🎲 Würfeln</button>
+      <button class="gear" id="gear" aria-label="Einstellungen">⚙</button>
+    </div>
+  </main>
+
+  <section class="team" id="p1">
+    <div class="name" id="n1">Team 2</div>
+    <div class="time" id="t1">1:00</div>
+    <div><div class="plab">Punkte</div><div class="pts" id="s1">0</div></div>
+    <div class="pm"><button data-p="1,-1" aria-label="Punkt abziehen">−1</button><button data-p="1,1" aria-label="Punkt geben">+1</button></div>
+  </section>
+</div>
+
+<div class="ov" id="ov">
+  <div class="panel">
+    <h2>Einstellungen</h2>
+    <div class="teams" id="teams"></div>
+    <p class="hint" id="hint">Jede Runde startet mit dieser Zeit. Änderbar, solange die Uhr nicht läuft.</p>
+    <details><summary>Spezial-Icons ansehen</summary><div id="splist"></div></details>
+    <div class="foot">
+      <label><input type="checkbox" id="spon"> Spezialeffekte</label>
+      <label><input type="checkbox" id="hard"> Auch Q, X und Y würfeln</label>
+      
+      <button id="close">Fertig</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="ov" id="inf"><div class="panel info"><div class="ibig" id="iIcon"></div><div class="itype" id="iType"></div><h2 id="iName"></h2><p id="iText"></p><div id="iAct"></div><button id="iClose">Schließen</button></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const KEY='mut-v2';
+const SW=['#e5484d','#f5a524','#2eb67d','#3e8ef7','#8e4ec6','#e93d82','#12a594','#6b7280'];
+const CATS=[['👨‍👩‍👧‍👦','Menschen'],['🧩','Unterschiedliches'],['🦊','Tiere']];
+const S={names:['Team 1','Team 2'],colors:['#e5484d','#3e8ef7'],setSec:[60,60],pts:[0,0],hard:false,special:true,cur:null,next:[],now:[],left:[0,0],active:0,running:false,last:0};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){for(const k of['names','colors','setSec','hard','special'])if(d[k]!==undefined)S[k]=d[k]}}catch(e){}
+S.left=S.setSec.map(s=>s*1000);
+function save(){try{localStorage.setItem(KEY,JSON.stringify({names:S.names,colors:S.colors,setSec:S.setSec,hard:S.hard,special:S.special}))}catch(e){}}
+function ink(h){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(.299*r+.587*g+.114*b)>150?'#14120f':'#ffffff'}
+function fmt(ms){const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+
+function render(){
+  const r=document.documentElement.style;
+  [0,1].forEach(i=>{
+    r.setProperty('--c'+i,S.colors[i]);r.setProperty('--t'+i,ink(S.colors[i]));
+    $('#n'+i).textContent=S.names[i];
+    $('#t'+i).textContent=fmt(S.left[i]);
+    $('#s'+i).textContent=S.pts[i];
+    $('#p'+i).classList.toggle('active',S.active===i);
+    $('#p'+i).classList.toggle('out',S.left[i]<=0);
+    $('#t'+i).classList.toggle('low',S.running&&S.active===i&&S.left[i]>0&&S.left[i]<=10000);
+  });
+  $('#bStart').textContent=S.running?'⏸ Pause':'▶ Start';
+}
+
+/* Signal */
+let ac;
+function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function beep(){
+  try{unlock();[0,.3,.6,.9].forEach((t,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;
+    o.type='square';o.frequency.value=k===3?660:880;o.connect(g);g.connect(ac.destination);
+    g.gain.setValueAtTime(.25,s);g.gain.exponentialRampToValueAtTime(.001,s+.25);o.start(s);o.stop(s+.26)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200,100,400])}catch(e){}
+}
+
+/* Timer */
+function tick(){
+  if(!S.running)return;
+  const n=performance.now();S.left[S.active]-=n-S.last;S.last=n;
+  if(S.left[S.active]<=0){S.left[S.active]=0;S.running=false;beep()}
+  render();
+}
+setInterval(tick,100);
+function swap(){
+  if(S.running){tick();if(!S.running)return}
+  S.active=1-S.active;S.last=performance.now();render();
+}
+function toggle(){unlock();if(S.running){tick();S.running=false;render();return}if(S.left[S.active]<=0)return;S.running=true;S.last=performance.now();render()}
+function resetTimes(){S.running=false;S.left=S.setSec.map(s=>s*1000)}
+
+/* Würfel */
+const TL={bonus:'Sofort-Effekt',mini:'Minispiel',mod:'Diese Runde'};
+const SP=[
+['🍀','bonus','Kleeblatt','Das aktive Team bekommt 1 Punkt.','plus'],
+['💩','bonus','Pech','Das aktive Team verliert 1 Punkt.','minus'],
+['\u2620\uFE0F','bonus','Dieb','Das aktive Team stiehlt dem anderen Team 1 Punkt (nur wenn das andere Team Punkte hat).','steal'],
+['🎁','bonus','Geschenk','Das aktive Team schenkt dem anderen Team 1 Punkt.','gift'],
+['🏆','bonus','Pokal','Das führende Team bekommt 1 Punkt. Bei Gleichstand passiert nichts.','lead'],
+['🐌','bonus','Schnecke','Das hinten liegende Team bekommt 1 Punkt. Bei Gleichstand passiert nichts.','snail'],
+['🤡','bonus','Clown','Die Punkte der beiden Teams werden getauscht.','swap'],
+['💣','bonus','Bombe','Beide Teams verlieren 1 Punkt.','bomb'],
+['🎯','bonus','Volltreffer','Beide Teams bekommen 1 Punkt.','target'],
+['\u2696\uFE0F','bonus','Waage','Liegt ein Team 3 oder mehr Punkte hinten, bekommt es 2 Punkte.','comeback'],
+['🚀','bonus','Rakete','Liegt ein Team 3 oder mehr Punkte hinten, bekommt es 2 Punkte.','comeback'],
+['🧨','bonus','Dynamit','Liegt ein Team 3 oder mehr Punkte hinten, bekommt es 2 Punkte.','comeback'],
+['\u{1F590}\uFE0F','mini','High Five','High Five mit dem Moderator! Das erste Team bekommt 1 Punkt (von Hand vergeben).'],
+['\u{1F577}\uFE0F','mini','Spinne','High Five mit dem Moderator! Das erste Team bekommt 1 Minuspunkt (von Hand vergeben).'],
+['\u26D3\uFE0F','mini','Kette','Bildet eine Kette: Alle halten sich an einer Hand fest.'],
+['🎪','mini','Pyramide','Baut eine Pyramide aus drei Kindern.'],
+['🛸','mini','Ufo','Jedes Team wählt ein Kind, ohne zu wissen wofür. Die beiden Kinder wechseln die Teams.'],
+['🎨','mini','Farbe','Bringt dem Moderator einen Gegenstand in eurer Teamfarbe.'],
+['🎢','mini','Achterbahn','Stellt euch der Größe nach auf.'],
+['🤛','mini','Schere, Stein, Papier','Jedes Team wählt ein Kind. Die beiden spielen eine Runde Schere, Stein, Papier.'],
+['\u270C\uFE0F','mini','Schere, Stein, Papier','Jedes Team wählt ein Kind. Die beiden spielen eine Runde Schere, Stein, Papier.'],
+['🫲','mini','Schere, Stein, Papier','Jedes Team wählt ein Kind. Die beiden spielen eine Runde Schere, Stein, Papier.'],
+['🪙','mini','Münzwurf','Die App wirft eine Münze. Das Gewinnerteam bekommt 1 Punkt (von Hand vergeben).','coin'],
+['🪎','mod','Schatztruhe','In {R} gibt es 2 Punkte.'],
+['\u2693\uFE0F','mod','Anker','In {R} zählt der erste Fehler nicht.'],
+['🙉','mod','Ohren zu','In {R} halten sich alle die Ohren zu.'],
+['🦩','mod','Flamingo','In {R} stehen alle auf einem Bein.'],
+['🎤','mod','Mikrofon','Die Teams wählen je ein Kind. Nur dieses gibt in {R} die Antworten.'],
+['👻','mod','Geist','Geheim, nicht den Kindern verraten! In {R} bekommt das Verlierer-Team einen Punkt.'],
+['🎰','mod','Einsatz','In {R} setzen die Teams 1 bis 3 Punkte (nach Festlegen von Kategorie und Buchstabe). Der Gewinner erhält sie, der Verlierer verliert sie.'],
+['\u23F3','mod','Zeitgeschenk','{T} bekommt in {R} 10 Sekunden mehr.','time+'],
+['\u23F1\uFE0F','mod','Zeitdruck','{T} hat in {R} 10 Sekunden weniger.','time-'],
+['💪','mini','Muskelkraft','Hebt ein Kind gemeinsam für 10 Sekunden hoch. Zählt dabei laut runter.'],
+['🍪','mini','Keks','Kekse! Überzeugt den Moderator, dass ihr einen Keks verdient habt. Leider gibt es keinen Keks, aber nach Ermessen des Moderators vielleicht einen Punkt.'],
+['💎','mod','Diamant','In {R} gibt es 2 Punkte.'],
+['💰','mod','Geldsack','In {R} gibt es 2 Punkte.'],
+['🔮','mod','Kristallkugel','Das aktive Team sucht sich den Buchstaben für diese Runde frei aus.','freeletter'],
+['🔇','mod','Stille','Geheim, nicht den Kindern verraten! Das Team, das als Erstes 10 Sekunden ganz leise ist, gewinnt (Punkt von Hand vergeben).'],
+['🔔','mod','Alarm','Geheim, nicht den Kindern verraten! Das Team, bei dem die Zeit abläuft, gewinnt (Punkt von Hand vergeben).']
+].map(([i,t,n,x,a])=>({i,t,n,x,a}));
+const nf=c=>c.replace(/\uFE0F/g,'');
+const SPS=new Set(SP.map(s=>nf(s.i)));
+const ICONS=(()=>{const s='🍀💩☠️✈️🏖️🏕️🧳🏔️👮‍♂️🧑‍🚀👨‍🚒⚽️🎾🏀⚾️🏈🍕🍔🍩🍓🥨🍎🍐👞🧦👖🧤🧢🩱👕🌻🍄🌲🌴🌵🌳🍄‍🟫🐶🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🇩🇪🇮🇱🇮🇶🇱🇧🇪🇬🇸🇾🇯🇴👶👧🧒👱‍♀️👱‍♂️✏️🖋️✂️📚📏🎒📖🏠🪟🚪🪑🛏️🛁🚽🧸🪀🪁🚂🎲🎮🧩🃏';return typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter('en',{granularity:'grapheme'}).segment(s)].map(x=>x.segment):Array.from(s)})().filter(c=>!SPS.has(nf(c)));
+let rolling=false;
+function roll(){
+  if(rolling)return;rolling=true;
+  S.cur=null;resetTimes();S.active=1-S.active;$('#letter').style.fontSize='';$('#cat').classList.remove('tap');renderSp();render();
+  const pool=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>S.hard||!'QXY'.includes(c));
+  let n=0;
+  const iv=setInterval(()=>{
+    $('#cat').textContent=ICONS[Math.floor(Math.random()*ICONS.length)];
+    $('#letter').textContent=pool[Math.floor(Math.random()*pool.length)];
+    if(++n>=14){clearInterval(iv);rolling=false;finishRoll();const d=$('#dice');d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')}
+  },65);
+}
+
+let newT=null;
+function newGame(){
+  const b=$('#bNew');
+  if(!newT){b.textContent='?';newT=setTimeout(()=>{newT=null;b.textContent='↺'},3000);return}
+  clearTimeout(newT);newT=null;b.textContent='↺';
+  S.pts=[0,0];S.cur=null;S.next=[];S.now=[];resetTimes();S.active=0;$('#letter').style.fontSize='';$('#cat').classList.remove('tap');renderSp();
+  $('#cat').textContent='❔';$('#letter').textContent='?';render();
+}
+
+/* Einstellungen */
+function buildSettings(){
+  $('#teams').innerHTML=[0,1].map(i=>`<div class="card"><h3>Team ${i+1}</h3>
+    <label>Name<input type="text" id="in${i}" maxlength="14"></label>
+    <label>Farbe<input type="color" id="co${i}"></label>
+    <div class="dots">${SW.map(c=>`<button class="dot" data-c="${i},${c}" style="background:${c}" aria-label="Farbe ${c}"></button>`).join('')}</div>
+    <div class="tm"><label>Minuten<input type="number" id="mi${i}" min="0" max="180"></label><label>Sekunden<input type="number" id="se${i}" min="0" max="59"></label></div></div>`).join('');
+  [0,1].forEach(i=>{
+    $('#in'+i).oninput=e=>{S.names[i]=e.target.value;save();render()};
+    $('#co'+i).oninput=e=>{S.colors[i]=e.target.value;save();render()};
+    ['mi','se'].forEach(p=>$('#'+p+i).onchange=()=>{
+      const s=Math.max(1,(+$('#mi'+i).value||0)*60+(+$('#se'+i).value||0));
+      S.setSec[i]=s;S.left[i]=s*1000;fillTimes();save();render();
+    });
+  });
+}
+function fillTimes(){[0,1].forEach(i=>{$('#mi'+i).value=Math.floor(S.setSec[i]/60);$('#se'+i).value=S.setSec[i]%60})}
+function openSettings(){
+  [0,1].forEach(i=>{$('#in'+i).value=S.names[i];$('#co'+i).value=S.colors[i];
+    ['mi','se'].forEach(p=>$('#'+p+i).disabled=S.running)});
+  fillTimes();$('#hard').checked=S.hard;$('#spon').checked=S.special;$('#ov').classList.add('open');
+}
+function closeSettings(){$('#ov').classList.remove('open')}
+
+/* Spezial-Icons */
+function rand(n){return Math.floor(Math.random()*n)}
+function timeFx(a,t){if(a==='time+')S.left[t]+=10000;if(a==='time-')S.left[t]=Math.max(5000,S.left[t]-10000)}
+function spText(sp,team,now){return sp.x.replace('{R}','dieser Runde').replace('{T}',S.names[team])}
+const A={
+ plus:a=>{S.pts[a]++;return S.names[a]+' bekommt 1 Punkt'},
+ minus:a=>{if(!S.pts[a])return 'Kein Effekt: '+S.names[a]+' hat 0 Punkte';S.pts[a]--;return S.names[a]+' verliert 1 Punkt'},
+ steal:(a,o)=>{if(!S.pts[o])return 'Kein Effekt: '+S.names[o]+' hat keine Punkte';S.pts[o]--;S.pts[a]++;return S.names[a]+' stiehlt 1 Punkt von '+S.names[o]},
+ gift:(a,o)=>{if(!S.pts[a])return 'Kein Effekt: '+S.names[a]+' hat keine Punkte';S.pts[a]--;S.pts[o]++;return S.names[a]+' schenkt '+S.names[o]+' 1 Punkt'},
+ lead:()=>{const[x,y]=S.pts;if(x===y)return 'Kein Effekt: Gleichstand';const l=x>y?0:1;S.pts[l]++;return S.names[l]+' bekommt 1 Punkt'},
+ snail:()=>{const[x,y]=S.pts;if(x===y)return 'Kein Effekt: Gleichstand';const l=x<y?0:1;S.pts[l]++;return S.names[l]+' bekommt 1 Punkt'},
+ swap:()=>{S.pts.reverse();return 'Die Punkte wurden getauscht'},
+ bomb:()=>{S.pts=S.pts.map(v=>Math.max(0,v-1));return 'Beide Teams verlieren 1 Punkt'},
+ target:()=>{S.pts=S.pts.map(v=>v+1);return 'Beide Teams bekommen 1 Punkt'},
+ comeback:()=>{const[x,y]=S.pts;if(Math.abs(x-y)<3)return 'Kein Effekt: weniger als 3 Punkte Rückstand';const l=x<y?0:1;S.pts[l]+=2;return S.names[l]+' bekommt 2 Punkte'}
+};
+A.coin=()=>{const w=S.names[rand(2)];$('#letter').textContent='🪙 '+w+' gewinnt!';return w+' gewinnt den Münzwurf'};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),5000);t.onclick=()=>t.classList.remove('on')}
+function renderSp(){
+  const c=S.cur,w=$('#spw');
+  if(!c)w.classList.remove('on');else{
+    const sp=SP[c.k],bonus=sp.t==='bonus';
+    w.classList.toggle('on',sp.t!=='mini'||(sp.a==='coin'&&!c.done));
+    const b=$('#spb');b.textContent=sp.i;b.style.fontSize=sp.i.length>5?'3.2vh':'';
+    $('#splab').textContent=TL[sp.t];$('#splab').style.display=bonus?'none':'';
+    const cn=sp.a==='coin';$('#spb').style.display=cn?'none':'';if(cn)$('#splab').style.display='none';
+    const ap=$('#apply');ap.style.display=(bonus||cn)&&!c.done?'':'none';ap.textContent=cn?'🪙 Werfen':'Anwenden';
+  }
+  $('#fxw').classList.toggle('on',S.now.length>0);
+  $('#fx').innerHTML=S.now.map((e,j)=>'<button data-fx="'+j+'" aria-label="'+SP[e.k].n+'"'+(SP[e.k].i.length>5?' style="font-size:1.9vh"':'')+'>'+SP[e.k].i+'</button>').join('');
+}
+function finishRoll(){
+  let k=-1;
+  if(S.special&&rand(ICONS.length+SP.length)>=ICONS.length)k=rand(SP.length);
+  const cat=$('#cat'),lt=$('#letter');
+  cat.classList.remove('tap');lt.style.fontSize='';
+  if(k>=0&&SP[k].t==='mini'){
+    S.cur={k,team:S.active,done:false};
+    cat.textContent=SP[k].i;cat.classList.add('tap');
+    lt.textContent=SP[k].n;lt.style.fontSize='6vh';
+  }else{
+    cat.textContent=ICONS[rand(ICONS.length)];
+    if(k>=0){S.cur={k,team:S.active,done:false};timeFx(SP[k].a,S.active);if(SP[k].a==='freeletter')lt.textContent='?';render()}
+  }
+  renderSp();
+}
+function applySp(){const c=S.cur;if(!c||c.done)return;c.done=true;const m=A[SP[c.k].a](c.team,1-c.team);render();renderSp();toast(m)}
+function openInfo(k,team,now){
+  const sp=SP[k];
+  const ib=$('#iIcon');ib.textContent=sp.i;ib.style.fontSize=sp.i.length>5?'8vh':'';
+  $('#iType').textContent=sp.t==='mod'&&now?'Gilt in dieser Runde':TL[sp.t];
+  $('#iName').textContent=sp.n;$('#iText').textContent=spText(sp,team,now);
+  $('#iAct').innerHTML=sp.a==='coin'?'<button id="coinB">🪙 Münze werfen</button><div class="coin" id="coinR"></div>':'';
+  if(sp.a==='coin')$('#coinB').onclick=coin;
+  $('#inf').classList.add('open');
+}
+function closeInfo(){$('#inf').classList.remove('open')}
+function coin(){const r=$('#coinR');r.textContent='🪙 …';setTimeout(()=>{r.textContent='🪙 '+S.names[rand(2)]+' gewinnt!'},700)}
+function buildSpList(){
+  const H={bonus:'Sofort-Effekte (mit Anwenden-Knopf)',mod:'Rundeneffekte (gelten sofort)',mini:'Minispiele (ersetzen die Runde)'};
+  $('#splist').innerHTML=['bonus','mod','mini'].map(t=>'<h3>'+H[t]+'</h3>'+SP.filter(s=>s.t===t).map(s=>'<div class="spr"><span>'+s.i+'</span><div><b>'+s.n+'</b><br>'+s.x.replace('{R}','dieser Runde').replace('{T}','Das aktive Team')+'</div></div>').join('')).join('');
+}
+$('#spb').onclick=()=>{if(S.cur)openInfo(S.cur.k,S.cur.team,false)};
+$('#cat').onclick=()=>{if(S.cur&&SP[S.cur.k].t==='mini')openInfo(S.cur.k,S.cur.team,false)};
+$('#apply').onclick=applySp;
+$('#fx').onclick=e=>{const b=e.target.closest('[data-fx]');if(b){const x=S.now[+b.dataset.fx];openInfo(x.k,x.team,true)}};
+$('#iClose').onclick=closeInfo;
+$('#inf').onclick=e=>{if(e.target.id==='inf')closeInfo()};
+$('#spon').onchange=e=>{S.special=e.target.checked;save()};
+
+/* Ereignisse */
+$('#sw').onclick=swap;$('#bStart').onclick=toggle;$('#bNew').onclick=newGame;
+$('#roll').onclick=roll;$('#gear').onclick=openSettings;$('#close').onclick=closeSettings;
+$('#hard').onchange=e=>{S.hard=e.target.checked;save()};
+
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-p]');
+  if(p){const[i,d]=p.dataset.p.split(',').map(Number);S.pts[i]=Math.max(0,S.pts[i]+d);render()}
+  const c=e.target.closest('[data-c]');
+  if(c){const[i,col]=c.dataset.c.split(',');S.colors[+i]=col;$('#co'+i).value=col;save();render()}
+  const b=e.target.closest('button');if(b)b.blur();
+});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeSettings();closeInfo();return}
+  if(e.target.matches('input')||document.querySelector('.ov.open'))return;
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)swap()}
+  else if(e.code==='Enter'){e.preventDefault();if(!e.repeat)roll()}
+});
+addEventListener('keyup',e=>{if(e.code==='Space'&&!e.target.matches('input'))e.preventDefault()});
+
+buildSettings();buildSpList();render();renderSp();
+</script>
+</body>
+</html>
