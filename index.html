@@ -43,9 +43,9 @@ button:focus-visible,input:focus-visible{outline:.5vh solid currentColor;outline
 .catrow{display:flex;align-items:center;gap:1.5vw}
 .cat{width:16vh;height:16vh;border-radius:50%;background:color-mix(in srgb,white 38%,transparent);display:grid;place-items:center;font-size:10vh;box-shadow:0 .4vh 1.2vh rgba(0,0,0,.12)}
 .catn{font-size:3.6vh;font-weight:800;white-space:nowrap}
-.letter{font-size:min(40vh,30vw);font-weight:900;line-height:.95}
+.letter{width:100%;text-align:center;font-size:min(40vh,30vw);font-weight:900;line-height:.95}
 .pop{animation:pop .25s ease-out}
-.dice{position:relative}
+.dice{position:relative;width:100%}
 .spw{position:absolute;left:calc(50% + 8vh + 1.2vw);top:8vh;transform:translateY(-50%);display:none;flex-direction:column;align-items:center;gap:.8vh}
 .spw.on{display:flex}
 .sp{width:12vh;height:12vh;border-radius:50%;font-size:7vh;display:grid;place-items:center;padding:0;background:color-mix(in srgb,var(--ink) 14%,transparent);border:.5vh solid var(--ink);animation:ring 1.6s ease-in-out infinite}
@@ -59,7 +59,15 @@ button:focus-visible,input:focus-visible{outline:.5vh solid currentColor;outline
 .fx button{width:7vh;height:7vh;padding:0;font-size:4vh;border-radius:50%;display:grid;place-items:center}
 .toast{position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);background:#111;color:#fff;border:.5vh solid #fff;box-shadow:0 1vh 4vh rgba(0,0,0,.6);padding:2vh 2.5vw;border-radius:2.5vh;font-size:3.8vh;font-weight:800;z-index:30;display:none;max-width:62vw;text-align:center;cursor:pointer}
 .toast.on{display:block}
-.cat.tap{animation:ring 1.6s ease-in-out infinite;cursor:pointer}
+.cat.tap{animation:ring 1.6s ease-in-out infinite}
+.cat,.time{cursor:pointer}
+#both{position:absolute;top:-5.5vh;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--neutral);padding:.8vh 1.6vw;border-radius:2vh;font-size:3vh;font-weight:800;white-space:nowrap;display:none}
+.res{position:absolute;top:8vh;transform:translateY(-50%);min-width:12vh;padding:1vh 1vw;border-radius:2vh;text-align:center;display:none;box-shadow:0 .4vh 1.2vh rgba(0,0,0,.25)}
+#res0{right:calc(50% + 8vh + 1.2vw);background:var(--c0);color:var(--t0)}
+#res1{left:calc(50% + 8vh + 1.2vw);background:var(--c1);color:var(--t1)}
+.res small{display:block;font-size:2vh;font-weight:700}
+.res b{font-size:7vh;line-height:1.1;font-weight:900}
+#catn{position:absolute;top:15vh;left:50%;transform:translateX(-50%);background:#111;color:#fff;border:.4vh solid #fff;border-radius:2vh;padding:1vh 2vw;font-size:3.4vh;font-weight:800;z-index:5;display:none;white-space:nowrap}
 .info{text-align:center;max-width:640px}
 .ibig{font-size:16vh;line-height:1.1}
 .itype{display:inline-block;padding:.5vh 1.5vw;border-radius:2vh;background:color-mix(in srgb,var(--ink) 14%,transparent);font-size:2.4vh;font-weight:700}
@@ -114,6 +122,9 @@ input[type=color]{width:100%;height:7vh;border:none;padding:0;background:none}
     </div>
     <div class="dice" id="dice">
       <div class="cat" id="cat">❔</div>
+      <div id="both">&#x1F465; Beide Teams spielen mit!</div>
+      <div class="res" id="res0"><small></small><b></b></div><div class="res" id="res1"><small></small><b></b></div>
+      <div id="catn"></div>
       <div class="spw" id="spw"><button class="sp" id="spb" aria-label="Erklärung"></button><div class="splab" id="splab"></div><button class="apply" id="apply">Anwenden</button></div>
       <div class="fxw" id="fxw"><div class="fxlab">Diese Runde</div><div class="fx" id="fx"></div></div>
       <div class="letter" id="letter">?</div>
@@ -154,7 +165,7 @@ const $=s=>document.querySelector(s);
 const KEY='mut-v2';
 const SW=['#e5484d','#f5a524','#2eb67d','#3e8ef7','#8e4ec6','#e93d82','#12a594','#6b7280'];
 const CATS=[['👨‍👩‍👧‍👦','Menschen'],['🧩','Unterschiedliches'],['🦊','Tiere']];
-const S={names:['Team 1','Team 2'],colors:['#e5484d','#3e8ef7'],setSec:[60,60],pts:[0,0],hard:false,special:true,cur:null,next:[],now:[],left:[0,0],active:0,running:false,last:0};
+const S={names:['Team 1','Team 2'],colors:['#e5484d','#3e8ef7'],setSec:[60,60],pts:[0,0],hard:false,special:true,since:0,catName:null,cur:null,next:[],now:[],left:[0,0],active:0,running:false,last:0};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){for(const k of['names','colors','setSec','hard','special'])if(d[k]!==undefined)S[k]=d[k]}}catch(e){}
 S.left=S.setSec.map(s=>s*1000);
 function save(){try{localStorage.setItem(KEY,JSON.stringify({names:S.names,colors:S.colors,setSec:S.setSec,hard:S.hard,special:S.special}))}catch(e){}}
@@ -172,6 +183,7 @@ function render(){
     $('#p'+i).classList.toggle('out',S.left[i]<=0);
     $('#t'+i).classList.toggle('low',S.running&&S.active===i&&S.left[i]>0&&S.left[i]<=10000);
   });
+  $('#sw').disabled=S.left.some(v=>v<=0);
   $('#bStart').textContent=S.running?'⏸ Pause':'▶ Start';
 }
 
@@ -179,10 +191,10 @@ function render(){
 let ac;
 function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
 function beep(){
-  try{unlock();[0,.3,.6,.9].forEach((t,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;
-    o.type='square';o.frequency.value=k===3?660:880;o.connect(g);g.connect(ac.destination);
-    g.gain.setValueAtTime(.25,s);g.gain.exponentialRampToValueAtTime(.001,s+.25);o.start(s);o.stop(s+.26)})}catch(e){}
-  try{navigator.vibrate&&navigator.vibrate([200,100,200,100,400])}catch(e){}
+  try{unlock();[0,.35,.7,1.05,1.4,1.75].forEach((t,k)=>{const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;
+    o.type='triangle';o.frequency.value=k%2?988:1319;o.connect(g);g.connect(ac.destination);
+    g.gain.setValueAtTime(.6,s);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.start(s);o.stop(s+.32)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,100,300,100,600])}catch(e){}
 }
 
 /* Timer */
@@ -194,6 +206,7 @@ function tick(){
 }
 setInterval(tick,100);
 function swap(){
+  if(S.left.some(v=>v<=0))return;
   if(S.running){tick();if(!S.running)return}
   S.active=1-S.active;S.last=performance.now();render();
 }
@@ -207,49 +220,64 @@ const SP=[
 ['💩','bonus','Pech','Das aktive Team verliert 1 Punkt.','minus'],
 ['\u2620\uFE0F','bonus','Dieb','Das aktive Team stiehlt dem anderen Team 1 Punkt (nur wenn das andere Team Punkte hat).','steal'],
 ['🎁','bonus','Geschenk','Das aktive Team schenkt dem anderen Team 1 Punkt.','gift'],
+['🎯','bonus','Volltreffer','Beide Teams bekommen 1 Punkt.','target'],
+['💣','bonus','Bombe','Beide Teams verlieren 1 Punkt.','bomb'],
+['🤡','bonus','Clown','Die Punkte der beiden Teams werden getauscht.','swap'],
 ['🏆','bonus','Pokal','Das führende Team bekommt 1 Punkt. Bei Gleichstand passiert nichts.','lead'],
 ['🐌','bonus','Schnecke','Das hinten liegende Team bekommt 1 Punkt. Bei Gleichstand passiert nichts.','snail'],
-['🤡','bonus','Clown','Die Punkte der beiden Teams werden getauscht.','swap'],
-['💣','bonus','Bombe','Beide Teams verlieren 1 Punkt.','bomb'],
-['🎯','bonus','Volltreffer','Beide Teams bekommen 1 Punkt.','target'],
 ['\u2696\uFE0F','bonus','Waage','Liegt ein Team 3 oder mehr Punkte hinten, bekommt es 2 Punkte.','comeback'],
 ['🚀','bonus','Rakete','Liegt ein Team 3 oder mehr Punkte hinten, bekommt es 2 Punkte.','comeback'],
 ['🧨','bonus','Dynamit','Liegt ein Team 3 oder mehr Punkte hinten, bekommt es 2 Punkte.','comeback'],
-['\u{1F590}\uFE0F','mini','High Five','High Five mit dem Moderator! Das erste Team bekommt 1 Punkt (von Hand vergeben).'],
-['\u{1F577}\uFE0F','mini','Spinne','High Five mit dem Moderator! Das erste Team bekommt 1 Minuspunkt (von Hand vergeben).'],
-['\u26D3\uFE0F','mini','Kette','Bildet eine Kette: Alle halten sich an einer Hand fest.'],
-['🎪','mini','Pyramide','Baut eine Pyramide aus drei Kindern.'],
-['🛸','mini','Ufo','Jedes Team wählt ein Kind, ohne zu wissen wofür. Die beiden Kinder wechseln die Teams.'],
-['🎨','mini','Farbe','Bringt dem Moderator einen Gegenstand in eurer Teamfarbe.'],
-['🎢','mini','Achterbahn','Stellt euch der Größe nach auf.'],
-['🤛','mini','Schere, Stein, Papier','Jedes Team wählt ein Kind. Die beiden spielen eine Runde Schere, Stein, Papier.'],
-['\u270C\uFE0F','mini','Schere, Stein, Papier','Jedes Team wählt ein Kind. Die beiden spielen eine Runde Schere, Stein, Papier.'],
-['🫲','mini','Schere, Stein, Papier','Jedes Team wählt ein Kind. Die beiden spielen eine Runde Schere, Stein, Papier.'],
-['🪙','mini','Münzwurf','Die App wirft eine Münze. Das Gewinnerteam bekommt 1 Punkt (von Hand vergeben).','coin'],
 ['🪎','mod','Schatztruhe','In {R} gibt es 2 Punkte.'],
-['\u2693\uFE0F','mod','Anker','In {R} zählt der erste Fehler nicht.'],
-['🙉','mod','Ohren zu','In {R} halten sich alle die Ohren zu.'],
-['🦩','mod','Flamingo','In {R} stehen alle auf einem Bein.'],
-['🎤','mod','Mikrofon','Die Teams wählen je ein Kind. Nur dieses gibt in {R} die Antworten.'],
-['👻','mod','Geist','Geheim, nicht den Kindern verraten! In {R} bekommt das Verlierer-Team einen Punkt.'],
+['💎','mod','Diamant','In {R} gibt es 2 Punkte.'],
+['💰','mod','Geldsack','In {R} gibt es 2 Punkte.'],
 ['🎰','mod','Einsatz','In {R} setzen die Teams 1 bis 3 Punkte (nach Festlegen von Kategorie und Buchstabe). Der Gewinner erhält sie, der Verlierer verliert sie.'],
 ['\u23F3','mod','Zeitgeschenk','{T} bekommt in {R} 10 Sekunden mehr.','time+'],
 ['\u23F1\uFE0F','mod','Zeitdruck','{T} hat in {R} 10 Sekunden weniger.','time-'],
-['💪','mini','Muskelkraft','Hebt ein Kind gemeinsam für 10 Sekunden hoch. Zählt dabei laut runter.'],
-['🍪','mini','Keks','Kekse! Überzeugt den Moderator, dass ihr einen Keks verdient habt. Leider gibt es keinen Keks, aber nach Ermessen des Moderators vielleicht einen Punkt.'],
-['💎','mod','Diamant','In {R} gibt es 2 Punkte.'],
-['💰','mod','Geldsack','In {R} gibt es 2 Punkte.'],
 ['🔮','mod','Kristallkugel','Das aktive Team sucht sich den Buchstaben für diese Runde frei aus.','freeletter'],
+['\u2693\uFE0F','mod','Anker','In {R} zählt der erste Fehler nicht.'],
+['🎤','mod','Mikrofon','Die Teams wählen je ein Kind. Nur dieses gibt in {R} die Antworten.'],
+['🦩','mod','Flamingo','In {R} stehen alle auf einem Bein.'],
+['🙉','mod','Ohren zu','In {R} halten sich alle die Ohren zu.'],
+['👻','mod','Geist','Geheim, nicht den Kindern verraten! In {R} bekommt das Verlierer-Team einen Punkt.'],
 ['🔇','mod','Stille','Geheim, nicht den Kindern verraten! Das Team, das als Erstes 10 Sekunden ganz leise ist, gewinnt (Punkt von Hand vergeben).'],
-['🔔','mod','Alarm','Geheim, nicht den Kindern verraten! Das Team, bei dem die Zeit abläuft, gewinnt (Punkt von Hand vergeben).']
+['🔔','mod','Alarm','Geheim, nicht den Kindern verraten! Das Team, bei dem die Zeit abläuft, gewinnt (Punkt von Hand vergeben).'],
+['\u{1F590}\uFE0F','mini','High Five','High Five mit dem Moderator! Das erste Team bekommt 1 Punkt (von Hand vergeben).'],
+['\u{1F577}\uFE0F','mini','Spinne','High Five mit dem Moderator! Das erste Team bekommt 1 Minuspunkt (von Hand vergeben).'],
+['🤛','mini','Schere, Stein, Papier','Jedes Team wählt ein Kind. Die beiden spielen eine Runde Schere, Stein, Papier.'],
+['\u270C\uFE0F','mini','Schere, Stein, Papier','Jedes Team wählt ein Kind. Die beiden spielen eine Runde Schere, Stein, Papier.'],
+['🫲','mini','Schere, Stein, Papier','Jedes Team wählt ein Kind. Die beiden spielen eine Runde Schere, Stein, Papier.'],
+['\u{1FA99}','mini','Münzwurf','Die Münze wechselt 10 Sekunden lang zwischen den Teamfarben. Das Gewinnerteam bekommt 1 Punkt, das andere 0 Punkte (von Hand vergeben).','coin'],
+['\u{1F3A1}','mini','Glücksrad','Jedes Team dreht 10 Sekunden lang sein eigenes Glücksrad. Mögliche Ergebnisse: −1, 0, +1 oder +2 Punkte (von Hand vergeben).','wheel'],
+['\u26D3\uFE0F','mini','Kette','Bildet eine Kette: Alle halten sich an einer Hand fest.'],
+['🎪','mini','Pyramide','Baut eine Pyramide aus drei Kindern.'],
+['💪','mini','Muskelkraft','Hebt ein Kind gemeinsam für 10 Sekunden hoch. Zählt dabei laut runter.'],
+['🎢','mini','Achterbahn','Stellt euch der Größe nach auf.'],
+['🛸','mini','Ufo','Jedes Team wählt ein Kind, ohne zu wissen wofür. Die beiden Kinder wechseln die Teams.'],
+['🎨','mini','Farbe','Bringt dem Moderator einen Gegenstand in eurer Teamfarbe.'],
+['🍪','mini','Keks','Kekse! Überzeugt den Moderator, dass ihr einen Keks verdient habt. Leider gibt es keinen Keks, aber nach Ermessen des Moderators vielleicht einen Punkt.']
 ].map(([i,t,n,x,a])=>({i,t,n,x,a}));
 const nf=c=>c.replace(/\uFE0F/g,'');
-const SPS=new Set(SP.map(s=>nf(s.i)));
-const ICONS=(()=>{const s='🍀💩☠️✈️🏖️🏕️🧳🏔️👮‍♂️🧑‍🚀👨‍🚒⚽️🎾🏀⚾️🏈🍕🍔🍩🍓🥨🍎🍐👞🧦👖🧤🧢🩱👕🌻🍄🌲🌴🌵🌳🍄‍🟫🐶🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🇩🇪🇮🇱🇮🇶🇱🇧🇪🇬🇸🇾🇯🇴👶👧🧒👱‍♀️👱‍♂️✏️🖋️✂️📚📏🎒📖🏠🪟🚪🪑🛏️🛁🚽🧸🪀🪁🚂🎲🎮🧩🃏';return typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter('en',{granularity:'grapheme'}).segment(s)].map(x=>x.segment):Array.from(s)})().filter(c=>!SPS.has(nf(c)));
+const CAT=[['Bibel',['\u{1F4D5}','\u{2663}\u{FE0F}','\u{26EA}','\u{1FAA6}','\u{1F30A}','\u{1FACF}','\u{1F411}']],
+ ['Urlaub',['\u{2708}\u{FE0F}','\u{1F3D6}\u{FE0F}','\u{1F3D5}\u{FE0F}','\u{1F9F3}','\u{1F3D4}\u{FE0F}']],
+ ['Beruf',['\u{1F46E}\u{200D}\u{2642}\u{FE0F}','\u{1F9D1}\u{200D}\u{1F680}','\u{1F468}\u{200D}\u{1F692}']],
+ ['Sport',['\u{26BD}\u{FE0F}','\u{1F3BE}','\u{1F3C0}','\u{26BE}\u{FE0F}','\u{1F3C8}']],
+ ['Essen',['\u{1F355}','\u{1F354}','\u{1F369}','\u{1F353}','\u{1F968}','\u{1F34E}','\u{1F350}']],
+ ['Kleidung',['\u{1F45E}','\u{1F9E6}','\u{1F456}','\u{1F9E4}','\u{1F9E2}','\u{1FA71}','\u{1F455}']],
+ ['Pflanze',['\u{1F33B}','\u{1F344}','\u{1F332}','\u{1F334}','\u{1F335}','\u{1F333}','\u{1F344}\u{200D}\u{1F7EB}']],
+ ['Tier',['\u{1F436}','\u{1F42D}','\u{1F439}','\u{1F430}','\u{1F98A}','\u{1F43B}','\u{1F43C}','\u{1F428}','\u{1F42F}','\u{1F981}','\u{1F42E}','\u{1F437}','\u{1F438}','\u{1F435}']],
+ ['Land',['\u{1F1E9}\u{1F1EA}','\u{1F1EE}\u{1F1F1}','\u{1F1EE}\u{1F1F6}','\u{1F1F1}\u{1F1E7}','\u{1F1EA}\u{1F1EC}','\u{1F1F8}\u{1F1FE}','\u{1F1EF}\u{1F1F4}']],
+ ['Name',['\u{1F476}','\u{1F467}','\u{1F9D2}','\u{1F471}\u{200D}\u{2640}\u{FE0F}','\u{1F471}\u{200D}\u{2642}\u{FE0F}']],
+ ['Schule',['\u{270F}\u{FE0F}','\u{1F58B}\u{FE0F}','\u{2702}\u{FE0F}','\u{1F4DA}','\u{1F4CF}','\u{1F392}','\u{1F4D6}']],
+ ['Zu Hause',['\u{1F3E0}','\u{1FA9F}','\u{1F6AA}','\u{1FA91}','\u{1F6CF}\u{FE0F}','\u{1F6C1}','\u{1F6BD}']],
+ ['Spielzeug',['\u{1F9F8}','\u{1FA80}','\u{1FA81}','\u{1F682}','\u{1F3B2}','\u{1F3AE}','\u{1F9E9}']],
+ ['Joker: beliebige Kategorie',['\u{1F0CF}']]];
+const ICONS=CAT.flatMap(c=>c[1]);
+const CATN=new Map(CAT.flatMap(c=>c[1].map(i=>[nf(i),c[0]])));
 let rolling=false;
 function roll(){
   if(rolling)return;rolling=true;
-  S.cur=null;resetTimes();S.active=1-S.active;$('#letter').style.fontSize='';$('#cat').classList.remove('tap');renderSp();render();
+  S.cur=null;S.catName=null;stopSpin();$('#both').style.display='none';$('#catn').style.display='none';resetTimes();$('#letter').style.fontSize='';$('#cat').classList.remove('tap');renderSp();render();
   const pool=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>S.hard||!'QXY'.includes(c));
   let n=0;
   const iv=setInterval(()=>{
@@ -264,7 +292,7 @@ function newGame(){
   const b=$('#bNew');
   if(!newT){b.textContent='?';newT=setTimeout(()=>{newT=null;b.textContent='↺'},3000);return}
   clearTimeout(newT);newT=null;b.textContent='↺';
-  S.pts=[0,0];S.cur=null;S.next=[];S.now=[];resetTimes();S.active=0;$('#letter').style.fontSize='';$('#cat').classList.remove('tap');renderSp();
+  S.pts=[0,0];S.cur=null;S.next=[];S.now=[];S.since=0;S.catName=null;stopSpin();$('#both').style.display='none';$('#catn').style.display='none';resetTimes();S.active=0;$('#letter').style.fontSize='';$('#cat').classList.remove('tap');renderSp();
   $('#cat').textContent='❔';$('#letter').textContent='?';render();
 }
 
@@ -308,54 +336,85 @@ const A={
  target:()=>{S.pts=S.pts.map(v=>v+1);return 'Beide Teams bekommen 1 Punkt'},
  comeback:()=>{const[x,y]=S.pts;if(Math.abs(x-y)<3)return 'Kein Effekt: weniger als 3 Punkte Rückstand';const l=x<y?0:1;S.pts[l]+=2;return S.names[l]+' bekommt 2 Punkte'}
 };
-A.coin=()=>{const w=S.names[rand(2)];$('#letter').textContent='🪙 '+w+' gewinnt!';return w+' gewinnt den Münzwurf'};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),5000);t.onclick=()=>t.classList.remove('on')}
 function renderSp(){
   const c=S.cur,w=$('#spw');
   if(!c)w.classList.remove('on');else{
     const sp=SP[c.k],bonus=sp.t==='bonus';
-    w.classList.toggle('on',sp.t!=='mini'||(sp.a==='coin'&&!c.done));
+    w.classList.toggle('on',sp.t!=='mini'||((sp.a==='coin'||sp.a==='wheel')&&!c.done));
     const b=$('#spb');b.textContent=sp.i;b.style.fontSize=sp.i.length>5?'3.2vh':'';
     $('#splab').textContent=TL[sp.t];$('#splab').style.display=bonus?'none':'';
-    const cn=sp.a==='coin';$('#spb').style.display=cn?'none':'';if(cn)$('#splab').style.display='none';
-    const ap=$('#apply');ap.style.display=(bonus||cn)&&!c.done?'':'none';ap.textContent=cn?'🪙 Werfen':'Anwenden';
+    const cn=sp.a==='coin'||sp.a==='wheel';$('#spb').style.display=cn?'none':'';if(cn)$('#splab').style.display='none';
+    const ap=$('#apply');ap.style.display=(bonus||cn)&&!c.done?'':'none';ap.textContent=cn?(sp.a==='coin'?'\u{1FA99} Werfen':'\u{1F3A1} Drehen'):'Anwenden';
   }
   $('#fxw').classList.toggle('on',S.now.length>0);
   $('#fx').innerHTML=S.now.map((e,j)=>'<button data-fx="'+j+'" aria-label="'+SP[e.k].n+'"'+(SP[e.k].i.length>5?' style="font-size:1.9vh"':'')+'>'+SP[e.k].i+'</button>').join('');
 }
 function finishRoll(){
   let k=-1;
-  if(S.special&&rand(ICONS.length+SP.length)>=ICONS.length)k=rand(SP.length);
+  if(S.special){const P=[0,.1,.35,.75,1];if(Math.random()<P[Math.min(S.since,4)]){k=rand(SP.length);S.since=0}else S.since++}
   const cat=$('#cat'),lt=$('#letter');
   cat.classList.remove('tap');lt.style.fontSize='';
   if(k>=0&&SP[k].t==='mini'){
     S.cur={k,team:S.active,done:false};
-    cat.textContent=SP[k].i;cat.classList.add('tap');
+    cat.textContent=SP[k].i;cat.classList.add('tap');$('#both').style.display='block';
     lt.textContent=SP[k].n;lt.style.fontSize='6vh';
   }else{
-    cat.textContent=ICONS[rand(ICONS.length)];
+    const ic=ICONS[rand(ICONS.length)];cat.textContent=ic;S.catName=CATN.get(nf(ic));
     if(k>=0){S.cur={k,team:S.active,done:false};timeFx(SP[k].a,S.active);if(SP[k].a==='freeletter')lt.textContent='?';render()}
   }
   renderSp();
 }
-function applySp(){const c=S.cur;if(!c||c.done)return;c.done=true;const m=A[SP[c.k].a](c.team,1-c.team);render();renderSp();toast(m)}
+function applySp(){const c=S.cur;if(!c||c.done)return;c.done=true;if(spin(SP[c.k].a)){renderSp();return}const m=A[SP[c.k].a](c.team,1-c.team);render();renderSp();toast(m)}
 function openInfo(k,team,now){
   const sp=SP[k];
   const ib=$('#iIcon');ib.textContent=sp.i;ib.style.fontSize=sp.i.length>5?'8vh':'';
   $('#iType').textContent=sp.t==='mod'&&now?'Gilt in dieser Runde':TL[sp.t];
   $('#iName').textContent=sp.n;$('#iText').textContent=spText(sp,team,now);
-  $('#iAct').innerHTML=sp.a==='coin'?'<button id="coinB">🪙 Münze werfen</button><div class="coin" id="coinR"></div>':'';
-  if(sp.a==='coin')$('#coinB').onclick=coin;
+  $('#iAct').innerHTML='';
   $('#inf').classList.add('open');
 }
 function closeInfo(){$('#inf').classList.remove('open')}
-function coin(){const r=$('#coinR');r.textContent='🪙 …';setTimeout(()=>{r.textContent='🪙 '+S.names[rand(2)]+' gewinnt!'},700)}
 function buildSpList(){
   const H={bonus:'Sofort-Effekte (mit Anwenden-Knopf)',mod:'Rundeneffekte (gelten sofort)',mini:'Minispiele (ersetzen die Runde)'};
   $('#splist').innerHTML=['bonus','mod','mini'].map(t=>'<h3>'+H[t]+'</h3>'+SP.filter(s=>s.t===t).map(s=>'<div class="spr"><span>'+s.i+'</span><div><b>'+s.n+'</b><br>'+s.x.replace('{R}','dieser Runde').replace('{T}','Das aktive Team')+'</div></div>').join('')).join('');
 }
+let spinH=null;
+const fmtV=v=>v>0?'+'+v:(v<0?'\u2212'+(-v):'0');
+function setRes(i,v){const e=$('#res'+i);e.style.display='block';e.querySelector('small').textContent=S.names[i];e.querySelector('b').textContent=fmtV(v)}
+function stopSpin(){clearTimeout(spinH);spinH=null;$('#res0').style.display='none';$('#res1').style.display='none';$('#cat').style.background=''}
+function spin(a){
+  if(a!=='coin'&&a!=='wheel')return false;
+  const cat=$('#cat'),V=[-1,0,1,2],win=rand(2),fin=a==='coin'?[win===0?1:0,win===1?1:0]:[V[rand(4)],V[rand(4)]];
+  const t0=performance.now();let f=0;
+  (function step(){
+    const el=performance.now()-t0;
+    if(el>=10000){
+      spinH=null;
+      if(a==='coin'){cat.style.background=S.colors[win];$('#letter').textContent='\u{1FA99} '+S.names[win]+' gewinnt!'}
+      setRes(0,fin[0]);setRes(1,fin[1]);return;
+    }
+    if(a==='coin'){f=1-f;cat.style.background=S.colors[f]}else{setRes(0,V[rand(4)]);setRes(1,V[rand(4)])}
+    spinH=setTimeout(step,90+Math.max(0,el-6000)/12);
+  })();
+  return true;
+}
+function showCat(){
+  if(!S.catName)return;
+  const e=$('#catn');e.textContent=S.catName;e.style.display='block';
+  clearTimeout(showCat.h);showCat.h=setTimeout(()=>{e.style.display='none'},3000);
+}
+function penalty(i){
+  if(S.running)tick();
+  if(S.left[i]<=0)return;
+  S.left[i]=Math.max(0,S.left[i]-5000);
+  if(S.left[i]<=0){S.running=false;beep()}
+  render();toast('Zeitstrafe: −5 Sekunden für '+S.names[i]);
+}
+$('#t0').onclick=()=>penalty(0);$('#t1').onclick=()=>penalty(1);
+addEventListener('pointerdown',unlock,{once:true});
 $('#spb').onclick=()=>{if(S.cur)openInfo(S.cur.k,S.cur.team,false)};
-$('#cat').onclick=()=>{if(S.cur&&SP[S.cur.k].t==='mini')openInfo(S.cur.k,S.cur.team,false)};
+$('#cat').onclick=()=>{if(S.cur&&SP[S.cur.k].t==='mini')openInfo(S.cur.k,S.cur.team,false);else showCat()};
 $('#apply').onclick=applySp;
 $('#fx').onclick=e=>{const b=e.target.closest('[data-fx]');if(b){const x=S.now[+b.dataset.fx];openInfo(x.k,x.team,true)}};
 $('#iClose').onclick=closeInfo;
@@ -379,6 +438,7 @@ addEventListener('keydown',e=>{
   if(e.target.matches('input')||document.querySelector('.ov.open'))return;
   if(e.code==='Space'){e.preventDefault();if(!e.repeat)swap()}
   else if(e.code==='Enter'){e.preventDefault();if(!e.repeat)roll()}
+  else if(e.code==='KeyS'){e.preventDefault();if(!e.repeat)toggle()}
 });
 addEventListener('keyup',e=>{if(e.code==='Space'&&!e.target.matches('input'))e.preventDefault()});
 
